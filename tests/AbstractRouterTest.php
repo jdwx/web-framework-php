@@ -118,6 +118,43 @@ final class AbstractRouterTest extends MyTestCase {
     }
 
 
+    public function testHandleThrowableForNoOverride() : void {
+        $req = $this->newRequest( 'GET', '/foo/bar' );
+        $router = new MyAbstractRouter( i_req: $req );
+        $router->fnRoute = static function () {
+            throw new \RuntimeException( 'TEST_EXCEPTION' );
+        };
+        $this->expectException( \RuntimeException::class );
+        $router->run();
+    }
+
+
+    public function testHandleThrowableWithOverride() : void {
+        $req = $this->newRequest( 'GET', '/foo/bar' );
+        $router = new class( i_req: $req ) extends MyAbstractRouter {
+
+
+            public string $st = 'NO';
+
+
+            /** @noinspection PhpMissingParentCallCommonInspection */
+            public function handleThrowable( \Throwable $i_e ) : void {
+                $this->st = $i_e->getMessage();
+            }
+
+
+        };
+        $router->fnRoute = static function () {
+            throw new \RuntimeException( 'TEST_EXCEPTION' );
+        };
+        ob_start();
+        $router->run();
+        ob_end_clean();
+        self::assertSame( 'TEST_EXCEPTION', $router->st );
+
+    }
+
+
     public function testLogger() : void {
         $log = new BufferLogger();
         $router = new MyAbstractRouter( $log );

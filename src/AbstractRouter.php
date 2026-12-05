@@ -68,6 +68,11 @@ abstract class AbstractRouter implements RouterInterface {
     }
 
 
+    public function handleThrowable( \Throwable $i_e ) : void {
+        throw $i_e;
+    }
+
+
     public function logger() : LoggerInterface {
         return $this->logger;
     }
@@ -97,6 +102,8 @@ abstract class AbstractRouter implements RouterInterface {
             throw new NotFoundException( 'Page not found: ' . $this->path() );
         } catch ( HttpStatusException $e ) {
             $this->handleHttpStatusException( $e );
+        } catch ( \Throwable $e ) {
+            $this->handleThrowable( $e );
         }
     }
 
@@ -176,9 +183,9 @@ abstract class AbstractRouter implements RouterInterface {
 
     /**
      * @param int|mixed[]|string|float|bool|JsonSerializable|null $i_content
-     * @param int $i_uStatus
-     * @param bool $i_bPretty
-     * @param ?Set<string> $i_setHeaders
+     * @param int                                                 $i_uStatus
+     * @param bool                                                $i_bPretty
+     * @param ?Set<string>                                        $i_setHeaders
      * @return true
      */
     protected function respondJson( int|array|string|float|bool|null|JsonSerializable $i_content,
