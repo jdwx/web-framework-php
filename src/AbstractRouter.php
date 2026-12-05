@@ -68,11 +68,6 @@ abstract class AbstractRouter implements RouterInterface {
     }
 
 
-    public function handleThrowable( \Throwable $i_e ) : void {
-        throw $i_e;
-    }
-
-
     public function logger() : LoggerInterface {
         return $this->logger;
     }
@@ -146,6 +141,11 @@ abstract class AbstractRouter implements RouterInterface {
             'at' => $i_e->getFile() . ':' . $i_e->getLine(),
         ] );
         $this->error->showException( $i_e );
+    }
+
+
+    protected function handleThrowable( \Throwable $i_e ) : void {
+        throw $i_e;
     }
 
 
